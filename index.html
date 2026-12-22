@@ -96,19 +96,19 @@ function addStory(){collect();current.stories.push({title:'',category:'',content
 function addBadge(){collect();current.badges.push({title:'',content:''});renderEditor()}
 function removeItem(arr,i){collect();current[arr].splice(i,1);renderEditor()}
 function moveItem(arr,i,d){collect();let j=i+d;if(j<0||j>=current[arr].length)return;[current[arr][i],current[arr][j]]=[current[arr][j],current[arr][i]];renderEditor()}
-function updateOne(el){if(!current||!el)return;if(el.dataset.path){let p=el.dataset.path.split('.'),o=current;for(let j=0;j<p.length-1;j++){if(!o[p[j]])o[p[j]]={};o=o[p[j]]}o[p[p.length-1]]=el.value;}else if(el.dataset.array){let arr=el.dataset.array==='extra'?current.details.extra:current[el.dataset.array];if(!Array.isArray(arr))return;let item=arr[Number(el.dataset.i)];if(item)item[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;}try{localStorage.setItem(KEY,JSON.stringify(chars));}catch(e){console.warn('暫存失敗',e)}}
+function updateOne(el){if(!current||!el)return;if(el.dataset.path){let p=el.dataset.path.split('.'),o=current;for(let j=0;j<p.length-1;j++){if(!o[p[j]])o[p[j]]={};o=o[p[j]]}o[p[p.length-1]]=el.value;}else if(el.dataset.array){let arr=el.dataset.array==='extra'?current.details.extra:current[el.dataset.array];if(!Array.isArray(arr))return;let item=arr[Number(el.dataset.i)];if(item)item[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;}try{localStorage.setItem(KEY,JSON.stringify(chars));}catch(e){console.warn('暫存失敗',e)} if(el.dataset.path && ['name','version','tags'].includes(el.dataset.path)) renderList();}
 // 每次輸入立即同步到目前角色與本機儲存，新增／刪除／重繪欄位時不再依賴 collect 才保住文字。
 document.addEventListener('input',e=>{if(e.target.matches('[data-path],[data-array]'))updateOne(e.target)});
 document.addEventListener('change',e=>{if(e.target.matches('[data-path],[data-array]'))updateOne(e.target)});
-function collect(){if(!current)return;document.querySelectorAll('[data-path],[data-array]').forEach(updateOne);try{localStorage.setItem(KEY,JSON.stringify(chars));}catch(e){console.warn('暫存失敗',e)}}
-function saveCharacter(){collect();persist();alert('角色已儲存！')}
+function collect(){if(!current)return;document.querySelectorAll('[data-path],[data-array]').forEach(updateOne);try{localStorage.setItem(KEY,JSON.stringify(chars));}catch(e){console.warn('暫存失敗',e)} if(el.dataset.path && ['name','version','tags'].includes(el.dataset.path)) renderList();}
+function saveCharacter(){collect();persist();renderList();renderEditor();alert('角色已儲存！圖卡已更新。')}
 function exportOne(){collect();download(current.name+'_'+current.version+'.json',JSON.stringify(current,null,2))}
 function exportAll(){collect();download('角色原稿備份_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(chars,null,2))}
 function download(name,data){let b=new Blob([data],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name.replace(/[\\/:*?"<>|]/g,'_');a.click();URL.revokeObjectURL(a.href)}
 function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(Array.isArray(d))chars=[...d,...chars];else chars.unshift(d);current=chars[0];persist();renderEditor();alert('匯入成功！')}catch(err){alert('JSON 格式不正確，無法匯入')}};r.readAsText(f);e.target.value=''}
 function duplicateCharacter(){collect();if(!current)return;let cp=JSON.parse(JSON.stringify(current));cp.id=Date.now()+Math.random();cp.version=(cp.version||'原稿')+' 副本';chars.unshift(cp);current=cp;persist();renderEditor()}
 function deleteCharacter(){if(!current)return;if(!confirm('確定刪除此角色？建議先匯出備份。'))return;chars=chars.filter(c=>c.id!==current.id);current=chars[0]||null;persist();renderEditor()}
-function addImages(e){collect();let files=[...e.target.files];files.forEach(f=>{let r=new FileReader();r.onload=()=>{current.images.push(r.result);renderEditor()};r.readAsDataURL(f)});e.target.value=''}
+function addImages(e){collect();let files=[...e.target.files];files.forEach(f=>{let r=new FileReader();r.onload=()=>{current.images.push(r.result);try{localStorage.setItem(KEY,JSON.stringify(chars));}catch(e){}renderList();renderEditor()};r.readAsDataURL(f)});e.target.value=''}
 function removeImage(i){collect();current.images.splice(i,1);renderEditor()}
 load();
 </script>
