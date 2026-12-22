@@ -62,9 +62,9 @@ const $=id=>document.getElementById(id);
 function load(){try{chars=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){chars=[]}renderList()}
 function persist(){localStorage.setItem(KEY,JSON.stringify(chars));renderList()}
 function blank(){return {id:Date.now()+Math.random(),name:'未命名角色',version:'原稿',tags:'',images:[],basic:{gender:'',age:'',identity:'',quote:''},intro:'',creatorNote:'',prompt:{basic:'',personality:'',speech:'',other:''},opening:{scene:'',dialogue:'',image:''},details:{likes:'',dislikes:'',birthday:'',extra:[]},events:[],stories:[],badges:[],endings:[],settings:'',commands:'',misc:''}}
-function newCharacter(){current=blank();chars.unshift(current);persist();renderEditor()}
+function newCharacter(){collect();current=blank();chars.unshift(current);persist();renderEditor()}
 function renderList(){let q=($('search')?.value||'').toLowerCase();$('characterList').innerHTML=chars.filter(c=>(c.name+' '+c.tags+' '+c.version).toLowerCase().includes(q)).map(c=>`<div class="char-item ${current&&current.id===c.id?'selected':''}" onclick="selectChar('${c.id}')">${c.images&&c.images[0]?`<img class="char-cover" src="${c.images[0]}">`:'<div class="char-cover-placeholder">✦</div>'}<b>${esc(c.name||'未命名')}</b><small>${esc(c.version||'原稿')}</small></div>`).join('')||'<div class="empty">尚無角色</div>'}
-function selectChar(id){current=chars.find(c=>String(c.id)===String(id));renderList();renderEditor()}
+function selectChar(id){collect();current=chars.find(c=>String(c.id)===String(id));renderList();renderEditor()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function val(path){let a=path.split('.'),o=current;for(let k of a)o=o?.[k];return o??''}
 function field(label,path,placeholder=''){return `<label>${label}</label><input data-path="${path}" value="${esc(val(path))}" placeholder="${esc(placeholder)}">`}
@@ -89,13 +89,13 @@ function repeatExtra(x,i){return `<div class="repeat"><div class="repeat-head"><
 function repeatEvent(x,i){return `<div class="repeat"><div class="repeat-head"><strong>事件 #${i+1}</strong><div><button class="small" onclick="moveItem('events',${i},-1)">↑</button> <button class="small" onclick="moveItem('events',${i},1)">↓</button> <button class="small danger" onclick="removeItem('events',${i})">刪除</button></div></div><label>時間和地點</label><input maxlength="30" data-array="events" data-i="${i}" data-k="timePlace" value="${esc(x.timePlace||'')}"><label>標題</label><input maxlength="30" data-array="events" data-i="${i}" data-k="title" value="${esc(x.title||'')}"><label>內容</label><textarea maxlength="2000" data-array="events" data-i="${i}" data-k="content">${esc(x.content||'')}</textarea><label class="event-secret"><input type="checkbox" data-array="events" data-i="${i}" data-k="secret" ${x.secret?'checked':''}> 秘密敘事（備份保存此設定）</label></div>`}
 function repeatStory(x,i){return `<div class="repeat"><div class="repeat-head"><strong>故事／章節 #${i+1}</strong><button class="small danger" onclick="removeItem('stories',${i})">刪除</button></div><label>名稱</label><input data-array="stories" data-i="${i}" data-k="title" value="${esc(x.title||'')}"><label>分類／用途</label><input data-array="stories" data-i="${i}" data-k="category" value="${esc(x.category||'')}"><label>內容</label><textarea data-array="stories" data-i="${i}" data-k="content">${esc(x.content||'')}</textarea></div>`}
 function repeatBadge(x,i){return `<div class="repeat"><div class="repeat-head"><strong>徽章 #${i+1}</strong><button class="small danger" onclick="removeItem('badges',${i})">刪除</button></div><label>徽章名稱</label><input data-array="badges" data-i="${i}" data-k="title" value="${esc(x.title||'')}"><label>描述／條件</label><textarea data-array="badges" data-i="${i}" data-k="content">${esc(x.content||'')}</textarea></div>`}
-function addExtra(){current.details.extra.push({title:'',content:''});renderEditor()}
-function removeExtra(i){current.details.extra.splice(i,1);renderEditor()}
-function addEvent(){current.events.push({timePlace:'',title:'',content:'',secret:false});renderEditor()}
-function addStory(){current.stories.push({title:'',category:'',content:''});renderEditor()}
-function addBadge(){current.badges.push({title:'',content:''});renderEditor()}
-function removeItem(arr,i){current[arr].splice(i,1);renderEditor()}
-function moveItem(arr,i,d){let j=i+d;if(j<0||j>=current[arr].length)return;[current[arr][i],current[arr][j]]=[current[arr][j],current[arr][i]];renderEditor()}
+function addExtra(){collect();current.details.extra.push({title:'',content:''});renderEditor()}
+function removeExtra(i){collect();current.details.extra.splice(i,1);renderEditor()}
+function addEvent(){collect();current.events.push({timePlace:'',title:'',content:'',secret:false});renderEditor()}
+function addStory(){collect();current.stories.push({title:'',category:'',content:''});renderEditor()}
+function addBadge(){collect();current.badges.push({title:'',content:''});renderEditor()}
+function removeItem(arr,i){collect();current[arr].splice(i,1);renderEditor()}
+function moveItem(arr,i,d){collect();let j=i+d;if(j<0||j>=current[arr].length)return;[current[arr][i],current[arr][j]]=[current[arr][j],current[arr][i]];renderEditor()}
 function collect(){if(!current)return;document.querySelectorAll('[data-path]').forEach(el=>{let p=el.dataset.path.split('.'),o=current;while(p.length>1)o=o[p.shift()];o[p[0]]=el.value});document.querySelectorAll('[data-array]').forEach(el=>{let a=current.details.extra;if(el.dataset.array!=='extra')a=current[el.dataset.array];let item=a[+el.dataset.i];item[el.dataset.k]=el.type==='checkbox'?el.checked:el.value})}
 function saveCharacter(){collect();persist();alert('角色已儲存！')}
 function exportOne(){collect();download(current.name+'_'+current.version+'.json',JSON.stringify(current,null,2))}
@@ -104,8 +104,8 @@ function download(name,data){let b=new Blob([data],{type:'application/json'}),a=
 function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(Array.isArray(d))chars=[...d,...chars];else chars.unshift(d);current=chars[0];persist();renderEditor();alert('匯入成功！')}catch(err){alert('JSON 格式不正確，無法匯入')}};r.readAsText(f);e.target.value=''}
 function duplicateCharacter(){collect();if(!current)return;let cp=JSON.parse(JSON.stringify(current));cp.id=Date.now()+Math.random();cp.version=(cp.version||'原稿')+' 副本';chars.unshift(cp);current=cp;persist();renderEditor()}
 function deleteCharacter(){if(!current)return;if(!confirm('確定刪除此角色？建議先匯出備份。'))return;chars=chars.filter(c=>c.id!==current.id);current=chars[0]||null;persist();renderEditor()}
-function addImages(e){let files=[...e.target.files];files.forEach(f=>{let r=new FileReader();r.onload=()=>{current.images.push(r.result);renderEditor()};r.readAsDataURL(f)});e.target.value=''}
-function removeImage(i){current.images.splice(i,1);renderEditor()}
+function addImages(e){collect();let files=[...e.target.files];files.forEach(f=>{let r=new FileReader();r.onload=()=>{current.images.push(r.result);renderEditor()};r.readAsDataURL(f)});e.target.value=''}
+function removeImage(i){collect();current.images.splice(i,1);renderEditor()}
 load();
 </script>
 </body>
