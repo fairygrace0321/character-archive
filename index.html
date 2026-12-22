@@ -96,7 +96,11 @@ function addStory(){collect();current.stories.push({title:'',category:'',content
 function addBadge(){collect();current.badges.push({title:'',content:''});renderEditor()}
 function removeItem(arr,i){collect();current[arr].splice(i,1);renderEditor()}
 function moveItem(arr,i,d){collect();let j=i+d;if(j<0||j>=current[arr].length)return;[current[arr][i],current[arr][j]]=[current[arr][j],current[arr][i]];renderEditor()}
-function collect(){if(!current)return;document.querySelectorAll('[data-path]').forEach(el=>{let p=el.dataset.path.split('.'),o=current;while(p.length>1)o=o[p.shift()];o[p[0]]=el.value});document.querySelectorAll('[data-array]').forEach(el=>{let a=current.details.extra;if(el.dataset.array!=='extra')a=current[el.dataset.array];let item=a[+el.dataset.i];item[el.dataset.k]=el.type==='checkbox'?el.checked:el.value})}
+function updateOne(el){if(!current||!el)return;if(el.dataset.path){let p=el.dataset.path.split('.'),o=current;for(let j=0;j<p.length-1;j++){if(!o[p[j]])o[p[j]]={};o=o[p[j]]}o[p[p.length-1]]=el.value;}else if(el.dataset.array){let arr=el.dataset.array==='extra'?current.details.extra:current[el.dataset.array];if(!Array.isArray(arr))return;let item=arr[Number(el.dataset.i)];if(item)item[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;}try{localStorage.setItem(KEY,JSON.stringify(chars));}catch(e){console.warn('暫存失敗',e)}}
+// 每次輸入立即同步到目前角色與本機儲存，新增／刪除／重繪欄位時不再依賴 collect 才保住文字。
+document.addEventListener('input',e=>{if(e.target.matches('[data-path],[data-array]'))updateOne(e.target)});
+document.addEventListener('change',e=>{if(e.target.matches('[data-path],[data-array]'))updateOne(e.target)});
+function collect(){if(!current)return;document.querySelectorAll('[data-path],[data-array]').forEach(updateOne);try{localStorage.setItem(KEY,JSON.stringify(chars));}catch(e){console.warn('暫存失敗',e)}}
 function saveCharacter(){collect();persist();alert('角色已儲存！')}
 function exportOne(){collect();download(current.name+'_'+current.version+'.json',JSON.stringify(current,null,2))}
 function exportAll(){collect();download('角色原稿備份_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(chars,null,2))}
