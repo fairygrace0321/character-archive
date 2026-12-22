@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>角色原稿收藏圖鑑</title>
+<style>
+:root{--pink:#e96b9d;--pink2:#f8dce8;--bg:#fff7fb;--card:#fff;--ink:#493843;--muted:#9b8794;--line:#f0dce7;--shadow:0 6px 24px #e8bfd133}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fffdfef0;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:20px;font-weight:800;color:var(--pink)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:10px 14px;background:var(--pink2);color:#9e4269;font-weight:700;font-size:14px;cursor:pointer}
+button.primary{background:var(--pink);color:white}button.ghost{background:#fff;border:1px solid var(--line)}
+main{max-width:1000px;margin:auto;padding:20px 14px 80px}.hero{background:linear-gradient(135deg,#fff,#fde8f1);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:18px}
+.hero h1{margin:0 0 8px;font-size:25px}.hero p{margin:0;color:var(--muted);line-height:1.6}
+.toolbar{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}.toolbar input{flex:1;min-width:160px}
+input,textarea,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:13px;color:var(--ink);font:inherit;outline:none}
+input:focus,textarea:focus{border-color:#e99abc;box-shadow:0 0 0 3px #f8dce866}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.char-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--shadow);cursor:pointer;position:relative}
+.avatar{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:15px;background:#f8eaf1;display:block}
+.char-card h3{margin:10px 0 4px;font-size:17px}.char-card small{color:var(--muted)}.tag{display:inline-block;background:#fff0f6;color:#c45b87;border-radius:20px;padding:4px 8px;font-size:11px;margin-top:8px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);background:white;border:1px dashed var(--line);border-radius:20px}
+.editor{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.editor-top{padding:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.profile{display:flex;gap:12px;align-items:center}.mini-avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;background:#f8eaf1}
+.tabs{display:flex;overflow-x:auto;background:#fff8fc;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{white-space:nowrap;padding:15px 17px;background:transparent;color:var(--muted);border-radius:0;border-bottom:3px solid transparent}
+.tab.active{color:var(--pink);border-bottom-color:var(--pink);background:#fff}
+.panel{padding:18px}.section-title{font-size:22px;font-weight:800;margin:0 0 16px}
+.field{margin:0 0 18px}.field-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}.field label{font-weight:700;color:#806a79}.counter{font-size:12px;color:#b09aa8;white-space:nowrap}.field textarea{min-height:110px;resize:vertical;line-height:1.7}.field textarea.long{min-height:220px}
+.field-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}.field-actions button{padding:6px 10px;font-size:12px}
+.upload-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.upload-row img{width:90px;height:90px;object-fit:cover;border-radius:18px;background:#f8eaf1}
+.hidden{display:none!important}.subcard{border:1px solid var(--line);background:#fff9fc;padding:14px;border-radius:18px;margin-bottom:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.6}.danger{background:#fff0f0;color:#b64c60}
+@media(max-width:600px){header{padding:12px}.brand{font-size:17px}.actions button{padding:8px 10px;font-size:12px}main{padding:14px 10px 60px}.hero{padding:17px}.panel{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.editor-top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="brand">♡ 角色原稿收藏圖鑑</div><div class="actions"><button class="ghost" onclick="exportAll()">匯出全部</button><button class="ghost" onclick="document.getElementById('importFile').click()">匯入備份</button><button class="primary" onclick="newCharacter()">＋ 新增角色</button></div></header>
+<main>
+<section id="home">
+<div class="hero"><h1>我的角色收藏</h1><p>把每一份原稿好好保存起來。這裡只負責封存與整理，不會自動改寫妳的設定。<br>建議定期匯出 JSON，另外保存一份備份檔。</p></div>
+<div class="toolbar"><input id="search" placeholder="搜尋角色名稱、標籤…" oninput="renderGallery()"><select id="filter" onchange="renderGallery()" style="max-width:180px"><option value="">全部分類</option><option>原創角色</option><option>世界觀角色</option><option>平台備份</option><option>其他</option></select></div>
+<div id="gallery" class="grid"></div>
+</section>
+<section id="editView" class="hidden">
+<div class="editor">
+<div class="editor-top"><div class="profile"><img id="editAvatar" class="mini-avatar"><div><strong id="editNameTitle">角色設定</strong><div class="note">私人原稿封存 · 可自由編輯</div></div></div><div class="actions"><button class="ghost" onclick="backHome()">← 圖鑑</button><button class="ghost" onclick="copyAll()">複製整份</button><button class="primary" onclick="saveCurrent()">儲存</button></div></div>
+<div class="tabs" id="tabs"></div><div class="panel" id="panel"></div>
+</div>
+</section>
+</main>
+<input type="file" id="importFile" class="hidden" accept=".json,application/json" onchange="importAll(event)">
+<script>
+const sections=[
+{name:"個人資料",fields:[["姓名","name",20],["性別","gender",20],["年齡","age",20],["職業／身份","occupation",100],["來自角色的一句話","quote",100],["個人資料補充","profile",0]]},
+{name:"提示詞",fields:[["基本資訊","basic",0],["性格","personality",0],["說話風格與習慣","speech",0],["提示詞完整原稿","promptFull",0]]},
+{name:"風格",fields:[["敘述風格","style",0],["文風／語氣補充","styleExtra",0]]},
+{name:"首場",fields:[["第一次聊天場景／情境腳本","openingScene",0],["角色對話","openingDialogue",0],["首場完整原稿","openingFull",0]]},
+{name:"內容",fields:[["故事／作品備註","contentNotes",0],["內容完整原稿","contentFull",0]]},
+{name:"詳細設定",fields:[["喜歡","likes",70],["不喜歡","dislikes",70],["生日","birthday",30],["其他詳細設定","details",0]]},
+{name:"事件",fields:[["創作者事件","events",0],["事件完整原稿","eventsFull",0]]},
+{name:"設定集",fields:[["世界觀／背景設定","world",0],["人物關係","relations",0],["設定集完整原稿","worldFull",0]]},
+{name:"情境圖片",fields:[["圖片說明／情境備註","imageNotes",0]]},
+{name:"指令",fields:[["特殊指令／行為規則","instructions",0],["指令完整原稿","instructionsFull",0]]},
+{name:"登場人物",fields:[["其他登場人物與設定","cast",0],["人物設定完整原稿","castFull",0]]},
+{name:"完整原稿",fields:[["原始備份全文（不限字數）","rawOriginal",0],["備份備註／來源版本","backupNotes",0]]}
+];
+let chars=JSON.parse(localStorage.getItem("characterArchivePink")||"[]"),current=null,activeTab=0;
+function persist(){localStorage.setItem("characterArchivePink",JSON.stringify(chars))}
+function newCharacter(){let c={id:Date.now(),name:"新角色",category:"原創角色",avatar:"",background:"",data:{}};sections.forEach(s=>s.fields.forEach(f=>c.data[f[1]]=""));chars.unshift(c);persist();openChar(c.id)}
+function renderGallery(){let q=document.getElementById("search").value.toLowerCase(),f=document.getElementById("filter").value;let list=chars.filter(c=>(c.name+" "+c.category).toLowerCase().includes(q)&&(!f||c.category===f));let el=document.getElementById("gallery");el.innerHTML=list.length?list.map(c=>`<div class="char-card" onclick="openChar(${c.id})"><img class="avatar" src="${c.avatar||placeholder()}" alt=""><h3>${esc(c.name||"未命名角色")}</h3><small>${esc(c.category||"未分類")}</small><div class="tag">原稿封存</div></div>`).join(""):`<div class="empty" style="grid-column:1/-1">還沒有角色收藏<br>點右上角「新增角色」開始建立，或匯入 JSON 備份。</div>`}
+function placeholder(){return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="100%" height="100%" fill="#f8e4ef"/><text x="50%" y="54%" text-anchor="middle" font-size="54" fill="#e9a6c4">♡</text></svg>')}
+function openChar(id){current=chars.find(c=>c.id===id);activeTab=0;document.getElementById("home").classList.add("hidden");document.getElementById("editView").classList.remove("hidden");renderEditor()}
+function backHome(){saveCurrent();document.getElementById("editView").classList.add("hidden");document.getElementById("home").classList.remove("hidden");renderGallery()}
+function renderEditor(){document.getElementById("editAvatar").src=current.avatar||placeholder();document.getElementById("editNameTitle").textContent=current.name||"角色設定";document.getElementById("tabs").innerHTML=sections.map((s,i)=>`<button class="tab ${i===activeTab?"active":""}" onclick="switchTab(${i})">${s.name}</button>`).join("");renderPanel()}
+function switchTab(i){saveCurrent(false);activeTab=i;renderEditor()}
+function renderPanel(){let s=sections[activeTab],p=document.getElementById("panel");let html=`<h2 class="section-title">${s.name}</h2>`;
+if(activeTab===0){html+=`<div class="field"><div class="field-head"><label>角色頭像</label></div><div class="upload-row"><img id="avatarPreview" src="${current.avatar||placeholder()}"><input type="file" accept="image/*" onchange="uploadImage(event,'avatar')" style="max-width:260px"><button onclick="current.avatar='';saveCurrent();renderEditor()">移除圖片</button></div></div><div class="field"><div class="field-head"><label>收藏分類</label></div><select id="category"><option ${current.category==="原創角色"?"selected":""}>原創角色</option><option ${current.category==="世界觀角色"?"selected":""}>世界觀角色</option><option ${current.category==="平台備份"?"selected":""}>平台備份</option><option ${current.category==="其他"?"selected":""}>其他</option></select></div>`}
+s.fields.forEach(f=>{let val=current.data[f[1]]||"",type=f[1]==="name"?"input":"textarea";html+=`<div class="field"><div class="field-head"><label>${f[0]}</label><span class="counter" id="count_${f[1]}">${val.length}${f[2]?" / "+f[2]:" 字"}</span></div>${type==="input"?`<input id="f_${f[1]}" value="${esc(val)}" oninput="updateCount('${f[1]}',${f[2]})">`:`<textarea id="f_${f[1]}" class="${f[2]===0?'long':''}" oninput="updateCount('${f[1]}',${f[2]})" placeholder="在這裡保存原稿；不限字數欄位可貼上完整內容。">${esc(val)}</textarea>`}<div class="field-actions"><button class="ghost" onclick="copyField('${f[1]}')">複製欄位</button></div></div>`});
+if(activeTab===0){html+=`<div class="field"><div class="field-head"><label>角色背景圖（選擇性）</label></div><div class="upload-row"><img id="backgroundPreview" src="${current.background||placeholder()}"><input type="file" accept="image/*" onchange="uploadImage(event,'background')" style="max-width:260px"><button onclick="current.background='';saveCurrent();renderEditor()">移除圖片</button></div></div>`}
+html+=`<div class="subcard"><div class="field-head"><strong>封存管理</strong><button class="danger" onclick="deleteCurrent()">刪除角色</button></div><p class="note">角色內容保存在目前瀏覽器。請定期匯出 JSON 備份；圖片會一起包在備份檔中。</p></div>`;
+p.innerHTML=html}
+function updateCount(key,max){let el=document.getElementById("f_"+key);current.data[key]=el.value;let c=document.getElementById("count_"+key);c.textContent=el.value.length+(max?" / "+max:" 字");if(key==="name")document.getElementById("editNameTitle").textContent=el.value;persist()}
+function saveCurrent(show=true){if(!current)return;let cat=document.getElementById("category");if(cat)current.category=cat.value;sections.forEach(s=>s.fields.forEach(f=>{let el=document.getElementById("f_"+f[1]);if(el)current.data[f[1]]=el.value}));persist();if(show){document.getElementById("editNameTitle").textContent=current.name||"角色設定";alert("已儲存！")} }
+function copyField(key){let val=current.data[key]||"";navigator.clipboard?.writeText(val).then(()=>alert("已複製欄位內容")).catch(()=>fallbackCopy(val))}
+function copyAll(){saveCurrent(false);let text=`角色名稱：${current.name}\n分類：${current.category}\n\n`+sections.map(s=>s.name+"\n"+s.fields.map(f=>f[0]+"\n"+(current.data[f[1]]||"")).join("\n\n")).join("\n\n--------------------\n\n");fallbackCopy(text)}
+function fallbackCopy(t){let a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");alert("已複製")}catch(e){alert("請長按文字框手動複製")}a.remove()}
+function uploadImage(e,key){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{current[key]=r.result;persist();renderEditor()};r.readAsDataURL(file)}
+function deleteCurrent(){if(confirm("確定刪除此角色？建議先匯出備份。")){chars=chars.filter(c=>c.id!==current.id);persist();backHome()}}
+function exportAll(){let blob=new Blob([JSON.stringify(chars,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="角色原稿收藏備份.json";a.click();URL.revokeObjectURL(url)}
+function importAll(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!Array.isArray(data))throw Error();if(confirm("匯入會把備份角色加入目前圖鑑，是否繼續？")){chars=[...data,...chars];persist();renderGallery();alert("匯入完成！")}}catch(err){alert("檔案格式不正確，請選擇本工具匯出的 JSON。")}};r.readAsText(file);e.target.value=""}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+renderGallery();
+</script>
+</body>
+</html>
